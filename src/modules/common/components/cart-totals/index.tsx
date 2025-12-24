@@ -1,0 +1,85 @@
+"use client"
+
+import { convertToLocale } from "@lib/util/money"
+import React from "react"
+import { Text } from "@medusajs/ui"
+import { HttpTypes } from "@medusajs/types"
+
+type CartTotalsProps = {
+  totals: HttpTypes.StoreCart | HttpTypes.StoreOrder | null
+}
+
+const CartTotals: React.FC<CartTotalsProps> = ({ totals }) => {
+  if (!totals) {
+    return null
+  }
+  const {
+    currency_code,
+    total,
+    tax_total,
+    item_subtotal,
+    shipping_subtotal,
+    discount_subtotal,
+  } = totals as any
+
+  return (
+    <div>
+      <div className="flex flex-col gap-y-2 txt-medium text-ui-fg-subtle ">
+        <div className="flex items-center justify-between">
+          <span>Subtotal (excl. shipping and taxes)</span>
+          <span data-testid="cart-subtotal" data-value={item_subtotal || 0}>
+            {convertToLocale({ amount: item_subtotal ?? 0, currency_code })}
+          </span>
+        </div>
+        <div className="flex items-center justify-between">
+          <span>Shipping</span>
+          <span data-testid="cart-shipping" data-value={shipping_subtotal || 0}>
+            {convertToLocale({ amount: shipping_subtotal ?? 0, currency_code })}
+          </span>
+        </div>
+        {!!discount_subtotal && (
+          <div className="flex items-center justify-between text-[#2AB1AF] font-bold">
+            <span>Discount Applied</span>
+            <span
+              data-testid="cart-discount"
+              data-value={discount_subtotal || 0}
+            >
+              -{" "}
+              {convertToLocale({
+                amount: discount_subtotal ?? 0,
+                currency_code,
+              })}
+            </span>
+          </div>
+        )}
+        <div className="flex justify-between">
+          <span className="flex gap-x-1 items-center ">Taxes</span>
+          <span data-testid="cart-taxes" data-value={tax_total || 0}>
+            {convertToLocale({ amount: tax_total ?? 0, currency_code })}
+          </span>
+        </div>
+      </div>
+      <div className="h-px w-full border-b border-gray-200 my-4" />
+      <div className="flex items-center justify-between text-ui-fg-base mb-2 txt-medium ">
+        <span className="font-bold">Total Payable</span>
+        <span
+          className="text-xl font-bold"
+          data-testid="cart-total"
+          data-value={total || 0}
+        >
+          {convertToLocale({ amount: total ?? 0, currency_code })}
+        </span>
+      </div>
+      {!!discount_subtotal && (
+        <div className="bg-[#2AB1AF]/10 p-2 rounded text-center mt-2 border border-[#2AB1AF]/20">
+          <Text className="text-[#2AB1AF] text-xs font-bold uppercase tracking-tight">
+            You are saving {convertToLocale({ amount: discount_subtotal, currency_code })} on this order!
+          </Text>
+        </div>
+      )}
+      <div className="h-px w-full border-b border-gray-200 mt-4" />
+    </div>
+  )
+}
+
+export default CartTotals
